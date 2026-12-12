@@ -1,0 +1,391 @@
+media:
+  - name: posts-images
+    label: 文章图片
+    input: src/assets/images/uploads
+    output: ../../assets/images/uploads
+  - name: photos-uploads
+    label: 照片集图片
+    input: src/assets/photos/uploads
+    output: ../../assets/photos/uploads
+  - name: projects-images
+    label: 项目图片
+    input: src/assets/images/projects
+    output: ../../../assets/images/projects
+
+content:
+  - name: home
+    label: 首页设置
+    type: file
+    path: src/data/home.json
+    fields:
+      - name: sections
+        label: 首页模块与顺序
+        type: select
+        description: 选中的模块会在首页展示，可拖动调整顺序
+        options:
+          multiple: true
+          values:
+            - value: posts
+              label: 文章 Posts
+            - value: projects
+              label: 项目 Projects
+            - value: photos
+              label: 照片 Photos
+            - value: career
+              label: 工作经历 Career
+      - name: projectsLimit
+        label: 首页最多展示几个项目
+        type: number
+        default: 3
+        options:
+          min: 1
+          max: 12
+      - name: photosLimit
+        label: 首页最多展示几个照片集
+        type: number
+        default: 2
+        options:
+          min: 1
+          max: 6
+      - name: photosPerAlbum
+        label: 每个照片集展示几张照片
+        type: number
+        default: 4
+        options:
+          min: 1
+          max: 8
+      - name: now
+        label: 当下状态 Now
+        type: object
+        fields:
+          - name: enabled
+            label: 显示当下状态
+            type: boolean
+            default: true
+          - name: location
+            label: 所在城市
+            type: string
+            description: 例如 深圳，留空不显示
+          - name: status
+            label: 当前状态
+            type: string
+            description: 一句话记录最近在忙什么、备赛什么或折腾什么
+          - name: updatedAt
+            label: 更新时间
+            type: string
+            description: 例如 2026.12，留空不显示
+
+  - name: career
+    label: 工作与教育经历
+    type: file
+    path: src/data/career.json
+    fields:
+      - name: items
+        label: 工作经历
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{company} · {role}'
+        fields:
+          - name: company
+            label: 公司
+            type: string
+            required: true
+          - name: role
+            label: 职位
+            type: string
+            required: true
+          - name: start
+            label: 开始时间
+            type: string
+            required: true
+            description: 例如 2024.04
+          - name: end
+            label: 结束时间
+            type: string
+            description: 留空表示「至今」
+          - name: description
+            label: 一句话介绍
+            type: text
+      - name: education
+        label: 教育经历
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{company} · {role}'
+        fields:
+          - name: company
+            label: 学校
+            type: string
+            required: true
+          - name: role
+            label: 专业与学位
+            type: string
+            required: true
+            description: 例如 用户体验设计 硕士
+          - name: start
+            label: 开始时间
+            type: string
+            required: true
+            description: 例如 2019.09
+          - name: end
+            label: 结束时间
+            type: string
+            description: 留空表示「至今」
+          - name: description
+            label: 补充说明
+            type: text
+
+  - name: posts
+    label: 文章
+    type: collection
+    path: src/content/posts
+    filename: '{primary}.md'
+    view:
+      fields: [title, pubDate, draft]
+      primary: title
+      sort: [pubDate]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: description
+        label: 摘要
+        type: text
+        required: true
+      - name: pubDate
+        label: 发布时间
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: author
+        label: 作者
+        type: string
+        default: Jiasheng Xiong
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: cover
+        label: 封面图
+        type: image
+        options:
+          media: posts-images
+      - name: ogImage
+        label: 分享图
+        type: image
+        description: 留空时站点会优先使用封面图
+        options:
+          media: posts-images
+      - name: postType
+        label: 文章页样式
+        type: select
+        description: 左右图文、顶部大图或纯文字；不上传封面也能正常阅读
+        options:
+          values:
+            - value: coverSplit
+              label: 左右图文 (coverSplit)
+            - value: coverTop
+              label: 顶部大图 (coverTop)
+            - value: metaOnly
+              label: 纯文字 (metaOnly)
+      - name: coverLayout
+        label: 封面位置
+        type: select
+        options:
+          values:
+            - value: right
+              label: 右侧 (right)
+            - value: left
+              label: 左侧 (left)
+      - name: recommend
+        label: 推荐文章
+        type: boolean
+        default: false
+      - name: pinned
+        label: 置顶
+        type: boolean
+        default: false
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          media: posts-images
+
+  - name: photos
+    label: 照片集
+    type: collection
+    path: src/content/photos
+    filename: '{primary}.md'
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: date
+        label: 日期
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: description
+        label: 说明
+        type: text
+      - name: icon
+        label: 图标
+        type: string
+        default: 📷
+        description: 填一个 emoji，例如 🏃、⛰️ 或 📷
+      - name: travel
+        label: 地点
+        type: string
+      - name: homepage
+        label: 在首页展示
+        type: boolean
+        default: false
+        description: 勾选后出现在首页的 Photos 模块；一个都不勾选时首页展示最新的照片集
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+      - name: photos
+        label: 照片
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: false
+            summary: '{alt}'
+        fields:
+          - name: image
+            label: 图片
+            type: image
+            required: true
+            options:
+              media: photos-uploads
+          - name: alt
+            label: 图片说明
+            type: string
+          - name: variant
+            label: 展示比例
+            type: select
+            default: 4x3
+            options:
+              values: [1x1, 4x5, 4x3, 3x4, 9x16]
+
+  - name: projects
+    label: 项目
+    type: collection
+    path: src/content/projects
+    subfolders: true
+    filename: '{primary}/index.mdx'
+    view:
+      fields: [name, order, draft]
+      primary: name
+      sort: [order]
+    fields:
+      - name: name
+        label: 项目名称
+        type: string
+        required: true
+      - name: description
+        label: 一句话介绍
+        type: text
+        required: true
+      - name: routeSlug
+        label: 固定网址标识
+        type: string
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        description: 例如 refolio，对应 /projects/refolio/；留空使用项目文件夹名称
+      - name: buttonLabel
+        label: 按钮文字
+        type: string
+        default: 访问项目
+      - name: platform
+        label: 适用平台或补充说明
+        type: string
+        description: 例如 Chrome 扩展、macOS、Figma 插件
+      - name: secondaryLabel
+        label: 次要按钮文字
+        type: string
+      - name: secondaryUrl
+        label: 次要按钮链接
+        type: string
+        description: 选填完整网址；留空时可以使用下方 GitHub 地址
+      - name: order
+        label: 排序
+        type: number
+        default: 0
+        description: 数字越小越靠前
+      - name: website
+        label: 项目网站
+        type: string
+        required: true
+        description: 项目主页或下载地址
+      - name: githubUrl
+        label: GitHub 地址
+        type: string
+      - name: type
+        label: 图标类型
+        type: string
+        default: image
+        hidden: true
+      - name: icon
+        label: 项目图标
+        type: image
+        options:
+          media: projects-images
+      - name: preview
+        label: 作品截图
+        type: image
+        options:
+          media: projects-images
+      - name: previewAlt
+        label: 截图说明
+        type: string
+      - name: imageClass
+        label: 图标样式
+        type: string
+      - name: star
+        label: Star 数量
+        type: number
+        default: 0
+        options:
+          min: 0
+      - name: fork
+        label: Fork 数量
+        type: number
+        default: 0
+        options:
+          min: 0
+      - name: homepage
+        label: 在首页展示
+        type: boolean
+        default: false
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+      - name: body
+        label: 详细介绍
+        type: rich-text
+        options:
+          media: projects-images
