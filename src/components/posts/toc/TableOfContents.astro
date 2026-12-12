@@ -34,21 +34,17 @@ const getRelativeIndentClass = (depth: number) => {
 }
 ---
 
-<div class={cn('hidden xl:block fixed top-30 right-[calc(50%-384px)] translate-x-full w-[clamp(12rem,18vw,18rem)]', className)}>
-  <nav class="p-4">
-    <h3 class="font-sans text-sm font-medium mb-4 text-foreground/80 flex items-center gap-2 pl-2">
-      <span class="icon-[fluent--list-20-filled] w-4 h-4 opacity-85"></span>
+<div class={cn('w-full', className)}>
+  <nav aria-label={POSTS_CONFIG.tocText}>
+    <h3 class="font-sans text-xs font-medium mb-4 text-muted-foreground flex items-center gap-2 tracking-wide">
+      <span class="icon-[fluent--list-20-filled] size-4 opacity-85" aria-hidden="true"></span>
       {POSTS_CONFIG.tocText}
     </h3>
-    <div class="relative h-[calc(100vh-24rem)] overflow-hidden">
-      <ul
-        class="space-y-2 absolute w-full transition-transform duration-300 will-change-transform"
-        data-desktop-toc-list
-        style="content-visibility: auto;"
-      >
+    <div class="max-h-[calc(100vh-14rem)] overflow-y-auto no-scrollbar">
+      <ul class="space-y-1.5" data-desktop-toc-list>
         {
           filteredHeadings.map((heading) => {
-            const depthClass = heading.depth === 1 ? 'font-medium text-foreground' : 'text-foreground/60 hover:text-foreground/90'
+            const depthClass = heading.depth === 1 ? 'font-medium text-foreground' : 'text-foreground/65 hover:text-foreground'
 
             return (
               <li class={cn(depthClass, getRelativeIndentClass(heading.depth) || '')}>
@@ -56,16 +52,16 @@ const getRelativeIndentClass = (depth: number) => {
                   href={`#${heading.slug}`}
                   data-desktop-heading-link
                   class={cn(
-                    'group flex items-center text-sm min-h-[1.75rem] w-full overflow-hidden relative',
-                    'hover:bg-gradient-to-r hover:from-primary/10 dark:hover:from-primary/25 hover:to-transparent',
-                    'data-[active]:bg-gradient-to-r data-[active]:from-primary/10 dark:data-[active]:from-primary/25 data-[active]:to-transparent '
+                    'group flex items-center text-sm min-h-[1.75rem] w-full overflow-hidden rounded-sm transition-colors',
+                    'hover:bg-primary/5 dark:hover:bg-primary/15',
+                    'data-[active]:bg-primary/5 dark:data-[active]:bg-primary/15'
                   )}
                 >
-                  <span class="font-mono flex items-center px-2 text-xs text-primary/50 group-hover:text-primary group-data-[active]:text-primary min-w-[2rem]">
+                  <span class="font-mono flex items-center px-2 text-xs text-primary/45 group-hover:text-[var(--color-highlight)] group-data-[active]:text-[var(--color-highlight)] min-w-[2rem]">
                     {heading.order.toString().padStart(2, '0')}
                   </span>
                   <span
-                    class="leading-[1.75rem] truncate pr-2 group-hover:text-primary group-data-[active]:text-primary"
+                    class="leading-[1.75rem] truncate pr-2 group-hover:text-[var(--color-highlight)] group-data-[active]:text-[var(--color-highlight)] group-data-[active]:font-medium"
                     title={heading.text}
                   >
                     {heading.text}
@@ -81,88 +77,60 @@ const getRelativeIndentClass = (depth: number) => {
 </div>
 
 <script>
+  let cleanupDesktopToc: (() => void) | undefined
+
   function updateActiveHeading() {
+    cleanupDesktopToc?.()
+
     const headingElements = document.querySelectorAll('h1[id], h2[id], h3[id], h4[id]')
     const headingLinks = document.querySelectorAll('[data-desktop-heading-link]')
-    const tocList = document.querySelector('[data-desktop-toc-list]') as HTMLElement
-    const tocContainer = tocList?.parentElement as HTMLElement
 
     if (!headingLinks.length) return
 
     let currentActiveHeading: string | null = null
-    let scrollTimeout: number | null = null
+
+    const setActive = (id: string) => {
+      if (currentActiveHeading === id) return
+      currentActiveHeading = id
+      headingLinks.forEach((link) => {
+        if (link.getAttribute('href') === `#${id}`) {
+          link.setAttribute('data-active', '')
+        } else {
+          link.removeAttribute('data-active')
+        }
+      })
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.intersectionRatio > 0) {
-            const id = entry.target.id
-            if (currentActiveHeading === id) return
-
-            currentActiveHeading = id
-            headingLinks.forEach((link) => {
-              if (link.getAttribute('href') === `#${id}`) {
-                link.setAttribute('data-active', '')
-
-                if (scrollTimeout) {
-                  window.cancelAnimationFrame(scrollTimeout)
-                }
-
-                scrollTimeout = window.requestAnimationFrame(() => {
-                  if (tocList && tocContainer) {
-                    const containerHeight = tocContainer.offsetHeight
-                    const activeLinkElement = link as HTMLElement
-                    const activeLinkTop = activeLinkElement.offsetTop
-                    const activeLinkHeight = activeLinkElement.offsetHeight
-                    const tocListHeight = tocList.offsetHeight
-
-                    let targetTransform = Math.max(0, activeLinkTop - containerHeight / 2 + activeLinkHeight / 2)
-                    targetTransform = Math.min(targetTransform, tocListHeight - containerHeight)
-
-                    tocList.style.transition = 'transform 0.3s ease-out'
-                    tocList.style.transform = `translateY(-${targetTransform}px)`
-                  }
-                })
-              } else {
-                link.removeAttribute('data-active')
-              }
-            })
-          }
-        })
+        const visible = entries.filter((entry) => entry.intersectionRatio > 0)
+        if (visible.length > 0) {
+          visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+          setActive(visible[0].target.id)
+        }
       },
       {
-        rootMargin: '-96px 0px -85% 0px',
+        rootMargin: '-96px 0px -75% 0px',
         threshold: [0, 1],
       }
     )
 
     headingElements.forEach((heading) => observer.observe(heading))
 
-    // 页面加载时检查当前可见的标题
-    setTimeout(() => {
-      const visibleHeading = Array.from(headingElements).find((heading) => {
-        const rect = heading.getBoundingClientRect()
-        return rect.top > 10 && rect.top < window.innerHeight * 0.33
-      })
-      if (visibleHeading) {
-        const link = document.querySelector(`[href="#${visibleHeading.id}"]`)
-        link?.setAttribute('data-active', '')
-      } else {
-        headingLinks[0]?.setAttribute('data-active', '')
-      }
-    }, 100)
+    const visibleHeading = Array.from(headingElements).find((heading) => {
+      const rect = heading.getBoundingClientRect()
+      return rect.top > 10 && rect.top < window.innerHeight * 0.35
+    })
+    if (visibleHeading) {
+      setActive(visibleHeading.id)
+    } else if (headingElements[0]?.id) {
+      setActive(headingElements[0].id)
+    }
 
-    // 清理函数
-    return () => observer.disconnect()
+    cleanupDesktopToc = () => observer.disconnect()
   }
 
-  // 确保在页面内容加载完成后初始化
-  document.addEventListener('astro:page-load', () => {
-    const cleanup = updateActiveHeading()
-
-    // 在页面切换时清理
-    document.addEventListener('astro:before-swap', () => {
-      cleanup?.()
-    })
-  })
+  updateActiveHeading()
+  document.addEventListener('astro:page-load', updateActiveHeading)
+  document.addEventListener('astro:before-swap', () => cleanupDesktopToc?.())
 </script>

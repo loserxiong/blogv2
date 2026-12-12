@@ -115,12 +115,11 @@
     /* 布局宽度变量 */
     --layout-width: 48rem;
     --layout-half-width: calc(var(--layout-width) / 2);
-    --layout-change-width: 136rem;
   }
 
-  @media (min-width: 136rem) {
+  @media (min-width: 64rem) {
     :root {
-      --layout-width: 56rem;
+      --layout-width: 68rem;
     }
   }
 
@@ -162,6 +161,7 @@
     background-color: var(--color-background);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     @variant dark {
       color-scheme: dark;
     }

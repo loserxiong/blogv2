@@ -15,12 +15,9 @@ const { post, posts, headings } = Astro.props
 const hasHeadings = headings.length > 0
 ---
 
-{hasHeadings && <TableOfContents headings={headings} class="hidden xl:block fade-up animation-delay-150" />}
-
-<BackToTop id="backToTopMobile" class="xl:hidden fixed bottom-14 sm:right-8 right-6 z-50 flex flex-col gap-3" />
-
-<div class="hidden xl:flex fixed bottom-24 right-[calc(50%-384px)] translate-x-full p-4">
-  <div class="flex items-center gap-2">
+<div class="hidden lg:flex lg:flex-col lg:gap-6">
+  {hasHeadings && <TableOfContents headings={headings} class="fade-up animation-delay-150" />}
+  <div class="flex items-center justify-between gap-2 pt-4 border-t border-border/50">
     <BackButton {post} {posts} />
     <BackToTop id="backToTopDesktop" />
   </div>

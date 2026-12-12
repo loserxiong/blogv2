@@ -7,33 +7,34 @@ import PageTitle from '~/components/base/PageTitle.astro'
 
 const { title, description, introduce } = PROJECTS_CONFIG
 const projects = await getAllProjects()
+const hasFeaturedLead = projects.length % 2 === 1
 ---
 
 <Layout {title} {description}>
   <div class="relative z-[1] px-6 sm:px-8 pt-10 pb-12">
     <PageTitle {title} {introduce} />
-    <div class="mt-10 space-y-10">
+    <div class="mt-10 grid gap-6 lg:grid-cols-2">
       {
-        projects.map((entry) => {
+        projects.map((entry, index) => {
           const project = entry.data
           const href = `/projects/${projectSlug(entry)}/`
-          return (
-            <article class="pb-10 border-b border-border/60 last:border-0 last:pb-0">
-              <a
-                href={href}
-                aria-label={`查看 ${project.name}`}
-                class="project-preview group block overflow-hidden rounded-md border border-border/60 bg-muted/25"
-              >
+          const isFeatured = hasFeaturedLead && index === 0
+
+          return isFeatured ? (
+            <article class="lg:col-span-2 rounded-md border border-border/60 overflow-hidden bg-background hover:border-[var(--color-highlight)]/50 transition-colors lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-center">
+              <a href={href} aria-label={`查看 ${project.name}`} class="project-preview group block bg-muted/25 h-full">
                 {project.preview ? (
-                  <Image
-                    src={project.preview}
-                    alt={project.previewAlt || `${project.name} 作品展示`}
-                    width={Math.min(project.preview.width, 1600)}
-                    quality={95}
-                    style={{ maxWidth: `${project.preview.width / 2}px`, marginInline: 'auto' }}
-                    class="w-full h-auto object-contain p-4 sm:p-6 transition-transform duration-300 group-hover:scale-[1.02]"
-                    loading="lazy"
-                  />
+                  <div class="flex h-full items-center justify-center p-6 sm:p-8">
+                    <Image
+                      src={project.preview}
+                      alt={project.previewAlt || `${project.name} 作品展示`}
+                      width={Math.min(project.preview.width, 1600)}
+                      quality={95}
+                      style={{ maxWidth: `${project.preview.width / 2}px` }}
+                      class="w-full h-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                      loading="lazy"
+                    />
+                  </div>
                 ) : (
                   <div class="aspect-[1.9] flex flex-col items-center justify-center gap-4 bg-[radial-gradient(ellipse_at_center,var(--color-accent),transparent_75%)]">
                     {project.icon && (
@@ -52,27 +53,100 @@ const projects = await getAllProjects()
                   </div>
                 )}
               </a>
-              <div class="mt-5 flex items-start justify-between gap-4">
-                <h2 class="post-list-title">
-                  <a href={href} class="hover:text-[var(--color-highlight)] transition-colors">
-                    {project.name}
+              <div class="p-6 sm:p-8 flex flex-col justify-between h-full">
+                <div>
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 class="post-list-title !text-xl sm:!text-2xl">
+                        <a href={href} class="hover:text-[var(--color-highlight)] transition-colors">
+                          {project.name}
+                        </a>
+                      </h2>
+                      {project.platform && <p class="mt-1 text-xs text-muted-foreground">{project.platform}</p>}
+                    </div>
+                    {project.icon && (
+                      <Image
+                        src={project.icon}
+                        alt=""
+                        width={36}
+                        height={36}
+                        densities={[1, 2, 3]}
+                        format="png"
+                        class="size-9 object-contain shrink-0"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <p class="mt-4 text-base leading-7 text-muted-foreground">{project.description}</p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-border/50 flex flex-wrap items-center gap-5 text-sm">
+                  <a href={href} class="inline-flex items-center gap-1.5 text-[var(--color-highlight)] hover:underline underline-offset-4">
+                    了解项目
+                    <span class="icon-[ph--arrow-right] size-4" aria-hidden="true" />
                   </a>
-                </h2>
-                {project.icon && (
-                  <Image
-                    src={project.icon}
-                    alt=""
-                    width={32}
-                    height={32}
-                    densities={[1, 2, 3]}
-                    format="png"
-                    class="size-8 object-contain shrink-0"
-                    loading="lazy"
-                  />
-                )}
+                </div>
               </div>
-              <p class="mt-2 text-base leading-7 text-muted-foreground max-w-prose">{project.description}</p>
-              <div class="mt-4 flex flex-wrap items-center gap-5 text-sm">
+            </article>
+          ) : (
+            <article class="flex flex-col justify-between rounded-md border border-border/60 overflow-hidden bg-background hover:border-[var(--color-highlight)]/50 transition-colors">
+              <div>
+                <a href={href} aria-label={`查看 ${project.name}`} class="project-preview group block bg-muted/25 border-b border-border/50">
+                  {project.preview ? (
+                    <div class="aspect-[16/10] flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+                      <Image
+                        src={project.preview}
+                        alt={project.previewAlt || `${project.name} 作品展示`}
+                        width={Math.min(project.preview.width, 1600)}
+                        quality={95}
+                        class="max-h-full w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <div class="aspect-[16/10] flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_center,var(--color-accent),transparent_75%)]">
+                      {project.icon && (
+                        <Image
+                          src={project.icon}
+                          alt=""
+                          width={80}
+                          height={80}
+                          densities={[1, 2, 3]}
+                          format="png"
+                          class="size-14 sm:size-16 object-contain"
+                          loading="lazy"
+                        />
+                      )}
+                      <span class="font-serif text-xl sm:text-2xl tracking-tight">{project.name}</span>
+                    </div>
+                  )}
+                </a>
+                <div class="p-5 sm:p-6">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 class="post-list-title">
+                        <a href={href} class="hover:text-[var(--color-highlight)] transition-colors">
+                          {project.name}
+                        </a>
+                      </h2>
+                      {project.platform && <p class="mt-0.5 text-xs text-muted-foreground">{project.platform}</p>}
+                    </div>
+                    {project.icon && (
+                      <Image
+                        src={project.icon}
+                        alt=""
+                        width={32}
+                        height={32}
+                        densities={[1, 2, 3]}
+                        format="png"
+                        class="size-8 object-contain shrink-0"
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <p class="mt-3 text-sm leading-6 text-muted-foreground">{project.description}</p>
+                </div>
+              </div>
+              <div class="px-5 sm:px-6 pb-5 pt-2 flex flex-wrap items-center gap-5 text-sm">
                 <a href={href} class="inline-flex items-center gap-1.5 text-[var(--color-highlight)] hover:underline underline-offset-4">
                   了解项目
                   <span class="icon-[ph--arrow-right] size-4" aria-hidden="true" />

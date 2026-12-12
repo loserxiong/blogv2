@@ -19,14 +19,8 @@ const { ENABLED, GITHUB_USERNAME, TOOLTIP_ENABLED } = GITHUB_CONFIG
 const { size, type } = POSTS_CONFIG.homePageConfig
 const { SKILLS_ENABLED, SKILLS_DATA } = SKILLSSHOWCASE_CONFIG
 
-let showPosts = []
 const pinnedPosts = await getPinnedPosts()
-const hasPinnedPosts = pinnedPosts.length > 0
-if (hasPinnedPosts) {
-  showPosts = pinnedPosts
-} else {
-  showPosts = await getNumPosts(size)
-}
+const showPosts = pinnedPosts.length > 0 ? pinnedPosts : await getNumPosts(size)
 
 // 首页模块由 CMS「首页设置」控制：列表里的模块按顺序显示
 const knownSections = ['posts', 'projects', 'photos', 'career'] as const
@@ -45,11 +39,29 @@ const validItems = (list: unknown): CareerItem[] =>
   (Array.isArray(list) ? list : []).filter((item) => item?.company && item?.role && item?.start)
 const careerItems = validItems(career.items)
 const educationItems = validItems(career.education)
+
+const sectionLabels: Record<Section, string> = {
+  posts: 'Posts · 文章',
+  projects: 'Projects · 项目',
+  photos: 'Photos · 照片',
+  career: 'Career · 履历',
+}
+
+const activeSections = sections.filter((section) => {
+  if (section === 'projects') return homeProjects.length > 0
+  if (section === 'photos') return homePhotos.length > 0
+  if (section === 'career') return careerItems.length + educationItems.length > 0
+  return true
+})
+
+const hasTopBlocks = ENABLED || (SKILLS_ENABLED && SKILLS_DATA.length > 0)
+const now = homeSettings.now
+const showNow = Boolean(now?.enabled && now?.status?.trim())
 ---
 
 <Layout title="首页" description={SITE.description}>
-  <div class="relative z-[1]">
-    <div class="px-6 sm:px-8 pt-8 sm:pt-10 pb-8 sm:pb-9">
+  <div class="relative z-[1] lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+    <aside class="px-6 sm:px-8 pt-8 sm:pt-10 pb-8 lg:sticky lg:top-0 lg:py-10">
       <h1 class="text-[2.125rem] sm:text-[2.375rem] leading-tight tracking-tight">
         Jaason Xiong<span class="text-[var(--color-highlight)]">.</span>
       </h1>
@@ -77,42 +89,95 @@ const educationItems = validItems(career.education)
           ))
         }
       </div>
-    </div>
-    {
-      ENABLED && (
-        <>
-          <SectionDivider />
-          <div class="py-8 pb-10 px-6 max-md:px-6">
-            <div class="px-2 max-md:px-0">
-              <h2 class="text-2xl sm:text-3xl">Spotlight</h2>
-              <p class="text-muted-foreground mb-6 mt-1">GitHub contributions in the past year:</p>
+
+      {
+        showNow && (
+          <div class="mt-6 rounded-md border border-border/60 bg-muted/20 px-3.5 py-3">
+            <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span class="inline-flex items-center gap-2 font-medium text-foreground/80">
+                <span class="relative flex size-2" aria-hidden="true">
+                  <span class="absolute inline-flex size-full rounded-full bg-[var(--color-highlight)] opacity-60 animate-ping motion-reduce:animate-none" />
+                  <span class="relative inline-flex size-2 rounded-full bg-[var(--color-highlight)]" />
+                </span>
+                <span>Now</span>
+                {now?.location && (
+                  <>
+                    <span class="text-border" aria-hidden="true">
+                      ·
+                    </span>
+                    <span class="font-normal text-muted-foreground">{now.location}</span>
+                  </>
+                )}
+              </span>
+              {now?.updatedAt && <span class="tabular-nums">{now.updatedAt}</span>}
             </div>
-            <GithubContributions username={GITHUB_USERNAME} tooltipEnabled={TOOLTIP_ENABLED} client:load transition:animate="none" />
+            <p class="mt-1.5 text-sm leading-6 text-foreground/90">{now?.status}</p>
           </div>
-        </>
-      )
-    }
-    {
-      SKILLS_ENABLED && SKILLS_DATA.length > 0 && (
-        <>
-          <SectionDivider />
-          <div class="py-8 pb-10 px-6 max-md:px-6">
-            <div class="px-2 max-md:px-0">
-              <h2 class="text-2xl sm:text-3xl tracking-tight">Skills</h2>
-              <p class="text-muted-foreground mb-6 mt-1">It's not just skills, but also tools:</p>
+        )
+      }
+
+      {
+        activeSections.length > 0 && (
+          <nav aria-label="页面区块导航" class="hidden lg:block mt-8 pt-6 border-t border-border/60">
+            <p class="text-xs font-medium tracking-wide text-muted-foreground mb-3">页面索引</p>
+            <ul class="space-y-2 text-sm">
+              {activeSections.map((section, idx) => (
+                <li>
+                  <a
+                    href={`#${section}`}
+                    data-section-link={section}
+                    data-active={idx === 0 ? 'true' : 'false'}
+                    class="group inline-flex items-center gap-2 text-muted-foreground hover:text-foreground data-[active=true]:text-foreground data-[active=true]:font-medium transition-colors"
+                  >
+                    <span
+                      class="size-1.5 rounded-full bg-border group-hover:bg-[var(--color-highlight)] group-data-[active=true]:bg-[var(--color-highlight)] transition-colors"
+                      aria-hidden="true"
+                    />
+                    {sectionLabels[section]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </aside>
+
+    <div class="lg:border-l lg:border-border/50 min-w-0">
+      {
+        ENABLED && (
+          <>
+            <SectionDivider className="lg:hidden" />
+            <div class="py-8 pb-10 px-6 sm:px-8">
+              <div class="px-2 max-md:px-0">
+                <h2 class="text-2xl sm:text-3xl">Spotlight</h2>
+                <p class="text-muted-foreground mb-6 mt-1">GitHub contributions in the past year:</p>
+              </div>
+              <GithubContributions username={GITHUB_USERNAME} tooltipEnabled={TOOLTIP_ENABLED} client:load transition:animate="none" />
             </div>
-            <SkillsShowcase skillsData={SKILLS_DATA} />
-          </div>
-        </>
-      )
-    }
-    {
-      sections.map((section) => (
-        <>
-          {section === 'posts' && (
-            <>
-              <SectionDivider />
-              <div class="py-6 pb-8 px-6 sm:px-8">
+          </>
+        )
+      }
+      {
+        SKILLS_ENABLED && SKILLS_DATA.length > 0 && (
+          <>
+            <SectionDivider className={!ENABLED ? 'lg:hidden' : ''} />
+            <div class="py-8 pb-10 px-6 sm:px-8">
+              <div class="px-2 max-md:px-0">
+                <h2 class="text-2xl sm:text-3xl tracking-tight">Skills</h2>
+                <p class="text-muted-foreground mb-6 mt-1">It's not just skills, but also tools:</p>
+              </div>
+              <SkillsShowcase skillsData={SKILLS_DATA} />
+            </div>
+          </>
+        )
+      }
+      {
+        activeSections.map((section, idx) => (
+          <>
+            <SectionDivider className={idx === 0 && !hasTopBlocks ? 'lg:hidden' : ''} />
+            {section === 'posts' && (
+              <section id="posts" data-home-section="posts" class="py-6 pb-8 px-6 sm:px-8 scroll-mt-4">
                 <div class="flex items-center justify-between gap-4">
                   <h2 class="text-2xl tracking-tight">Posts</h2>
                   <a href="/posts" class="text-sm text-muted-foreground hover:text-[var(--color-highlight)] flex items-center gap-2">
@@ -121,13 +186,10 @@ const educationItems = validItems(career.education)
                 </div>
                 <p class="text-muted-foreground text-sm mb-6 mt-1.5">记录下最近的输出和思考</p>
                 <List posts={showPosts} {type} coverLayout={POSTS_CONFIG.homePageConfig?.coverLayout} />
-              </div>
-            </>
-          )}
-          {section === 'projects' && homeProjects.length > 0 && (
-            <>
-              <SectionDivider />
-              <div class="py-6 pb-8 px-6 sm:px-8">
+              </section>
+            )}
+            {section === 'projects' && homeProjects.length > 0 && (
+              <section id="projects" data-home-section="projects" class="py-6 pb-8 px-6 sm:px-8 scroll-mt-4">
                 <div class="flex items-center justify-between gap-4">
                   <h2 class="text-2xl tracking-tight">Projects</h2>
                   <a href="/projects" class="text-sm text-muted-foreground hover:text-[var(--color-highlight)] flex items-center gap-2">
@@ -136,13 +198,10 @@ const educationItems = validItems(career.education)
                 </div>
                 <p class="text-muted-foreground text-sm mb-2 mt-1.5">业余时间做的小工具</p>
                 <HomeProjects projects={homeProjects} />
-              </div>
-            </>
-          )}
-          {section === 'photos' && homePhotos.length > 0 && (
-            <>
-              <SectionDivider />
-              <div class="py-6 pb-8 px-6 sm:px-8">
+              </section>
+            )}
+            {section === 'photos' && homePhotos.length > 0 && (
+              <section id="photos" data-home-section="photos" class="py-6 pb-8 px-6 sm:px-8 scroll-mt-4">
                 <div class="flex items-center justify-between gap-4">
                   <h2 class="text-2xl tracking-tight">Photos</h2>
                   <a href="/photos" class="text-sm text-muted-foreground hover:text-[var(--color-highlight)] flex items-center gap-2">
@@ -151,24 +210,75 @@ const educationItems = validItems(career.education)
                 </div>
                 <p class="text-muted-foreground text-sm mb-6 mt-1.5">路上和赛道上的瞬间</p>
                 <HomePhotos albums={homePhotos} perAlbum={photosPerAlbum} />
-              </div>
-            </>
-          )}
-          {section === 'career' && careerItems.length + educationItems.length > 0 && (
-            <>
-              <SectionDivider />
-              <div class="py-6 pb-8 px-6 sm:px-8">
+              </section>
+            )}
+            {section === 'career' && careerItems.length + educationItems.length > 0 && (
+              <section id="career" data-home-section="career" class="py-6 pb-8 px-6 sm:px-8 scroll-mt-4">
                 <h2 class="text-2xl tracking-tight">Career</h2>
                 <p class="text-muted-foreground text-sm mb-6 mt-1.5">工作与教育经历</p>
                 <div class="space-y-8">
                   {careerItems.length > 0 && <HomeCareer label="工作经历" items={careerItems} />}
                   {educationItems.length > 0 && <HomeCareer label="教育经历" items={educationItems} />}
                 </div>
-              </div>
-            </>
-          )}
-        </>
-      ))
-    }
+              </section>
+            )}
+          </>
+        ))
+      }
+    </div>
   </div>
 </Layout>
+
+<script>
+  let cleanupHomeSpy: (() => void) | undefined
+
+  function initHomeSectionSpy() {
+    cleanupHomeSpy?.()
+
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-home-section]'))
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'))
+    if (sections.length === 0 || links.length === 0) return
+
+    const setActive = (id: string) => {
+      for (const link of links) {
+        link.dataset.active = link.dataset.sectionLink === id ? 'true' : 'false'
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting)
+        if (visible.length === 0) return
+        visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        const id = (visible[0].target as HTMLElement).dataset.homeSection
+        if (id) setActive(id)
+      },
+      { rootMargin: '-15% 0px -65% 0px', threshold: 0 }
+    )
+
+    for (const section of sections) observer.observe(section)
+
+    const onScroll = () => {
+      if (window.scrollY < 40) {
+        const firstId = sections[0]?.dataset.homeSection
+        if (firstId) setActive(firstId)
+        return
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+        const lastId = sections[sections.length - 1]?.dataset.homeSection
+        if (lastId) setActive(lastId)
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+
+    cleanupHomeSpy = () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }
+
+  initHomeSectionSpy()
+  document.addEventListener('astro:page-load', initHomeSectionSpy)
+</script>

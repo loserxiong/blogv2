@@ -5,6 +5,7 @@ import { POSTS_CONFIG } from '~/config'
 import Layout from '~/layouts/Layout.astro'
 import Pagination from '~/components/base/Pagination.astro'
 import List from '~/components/posts/card/List.astro'
+import SectionDivider from '~/components/base/SectionDivider.astro'
 import { getAllPosts, getAllTags } from '~/lib/data'
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
@@ -34,36 +35,40 @@ const description = `Posts with the tag #${tag}`
 ---
 
 <Layout title={`#${tag}`} {description}>
-  <div class="relative z-[1] py-8 pb-10 px-6 sm:px-8">
-    <div class="mb-12 md:mb-16">
-      <div class="flex flex-col gap-3">
-        <nav class="flex items-center gap-3 text-sm text-muted-foreground/80">
-          <a href="/tags" class="group flex items-center gap-2 hover:text-primary transition-colors">
-            <span class="icon-[ph--tag-simple] w-4 h-4"></span>
-            <span>Tags</span>
-          </a>
-          <span class="text-muted-foreground/30">/</span>
-          <span class="text-foreground/90">#{tag}</span>
-        </nav>
+  <div class="relative z-[1] lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+    <aside class="px-6 sm:px-8 pt-8 sm:pt-10 pb-8 lg:sticky lg:top-0 lg:py-10">
+      <nav class="flex items-center gap-2.5 text-sm text-muted-foreground/80">
+        <a href="/tags" class="group flex items-center gap-1.5 hover:text-primary transition-colors">
+          <span class="icon-[ph--tag-simple] size-4" aria-hidden="true"></span>
+          <span>Tags</span>
+        </a>
+        <span class="text-muted-foreground/40">/</span>
+        <span class="text-foreground/90">#{tag}</span>
+      </nav>
 
-        <div class="flex gap-2 justify-between">
-          <h1 class="text-xl sm:text-3xl font-medium tracking-wide">
-            #{tag}
-          </h1>
-          <div class="flex flex-col items-end justify-center gap-1 text-sm text-muted-foreground/70">
-            <div class="flex items-center gap-2">
-              <span class="icon-[ph--article-medium] w-4 h-4"></span>
-              <span>{page.total} {page.total === 1 ? 'post' : 'posts'}</span>
-            </div>
-          </div>
-        </div>
+      <h1 class="mt-4 text-[1.75rem] sm:text-[2.25rem] leading-tight tracking-tight break-words">
+        #{tag}
+      </h1>
+
+      <div class="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
+        <span class="icon-[ph--article-medium] size-3.5" aria-hidden="true"></span>
+        <span>{page.total} 篇文章</span>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-border/60 text-xs text-muted-foreground">
+        <a href="/posts" class="hover:text-[var(--color-highlight)] transition-colors inline-flex items-center gap-1.5">
+          <span class="icon-[ph--arrow-left] size-3.5" aria-hidden="true"></span>
+          查看全部文章
+        </a>
+      </div>
+    </aside>
+
+    <div class="lg:border-l lg:border-border/50 min-w-0">
+      <SectionDivider className="lg:hidden" />
+      <div class="px-6 sm:px-8 py-6 pb-10 lg:py-10 fade-up">
+        <List posts={page.data} type={POSTS_CONFIG.tagsPageConfig.type} coverLayout={POSTS_CONFIG.tagsPageConfig?.coverLayout} />
+        <Pagination {page} baseUrl={`/tags/${tag}`} class="mt-12" />
       </div>
     </div>
-
-    <div class="space-y-8 fade-up">
-      <List posts={page.data} type={POSTS_CONFIG.tagsPageConfig.type} coverLayout={POSTS_CONFIG.tagsPageConfig?.coverLayout} />
-    </div>
-
-    <Pagination {page} baseUrl={`/tags/${tag}`} class="mt-12" />
   </div>
 </Layout>

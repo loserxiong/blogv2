@@ -44,6 +44,15 @@ collections:
           - { label: 首页最多展示几个项目, name: projectsLimit, widget: number, value_type: int, min: 1, max: 12, default: 3 }
           - { label: 首页最多展示几个照片集, name: photosLimit, widget: number, value_type: int, min: 1, max: 6, default: 2 }
           - { label: 每个照片集展示几张照片, name: photosPerAlbum, widget: number, value_type: int, min: 1, max: 8, default: 4 }
+          - label: 当下状态 Now
+            name: now
+            widget: object
+            required: false
+            fields:
+              - { label: 显示当下状态, name: enabled, widget: boolean, default: true, required: false }
+              - { label: 所在城市, name: location, widget: string, required: false, hint: '例如 深圳，留空不显示' }
+              - { label: 当前状态, name: status, widget: string, required: false, hint: '一句话记录最近在忙什么、备赛什么或折腾什么' }
+              - { label: 更新时间, name: updatedAt, widget: string, required: false, hint: '例如 2026.12，留空不显示' }
       - name: career
         label: 工作经历
         file: src/data/career.json

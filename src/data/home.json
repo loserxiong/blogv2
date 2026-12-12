@@ -2,5 +2,11 @@
   "sections": ["posts", "projects", "photos", "career"],
   "projectsLimit": 3,
   "photosLimit": 2,
-  "photosPerAlbum": 4
+  "photosPerAlbum": 4,
+  "now": {
+    "enabled": true,
+    "location": "深圳",
+    "status": "日常跑步、关注运动硬件，业余折腾效率小工具",
+    "updatedAt": "2026.12"
+  }
 }

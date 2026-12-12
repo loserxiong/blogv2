@@ -1,9 +1,9 @@
 ---
 import PageTitle from '~/components/base/PageTitle.astro'
+import SectionDivider from '~/components/base/SectionDivider.astro'
 import { TAGS_CONFIG } from '~/config'
 import Layout from '~/layouts/Layout.astro'
-import { getAllPosts } from '~/lib/data'
-import { getAllTags } from '~/lib/data'
+import { getAllPosts, getAllTags } from '~/lib/data'
 
 const { title, description, introduce } = TAGS_CONFIG
 
@@ -16,75 +16,77 @@ const sortedTags = Object.entries(tagsMap)
   }))
   .sort((a, b) => b.count - a.count)
 
-const maxCount = Math.max(...sortedTags.map((t) => t.count))
+const maxCount = sortedTags.length > 0 ? Math.max(...sortedTags.map((t) => t.count)) : 1
 ---
 
 <Layout {title} {description}>
-  <div class="relative z-[1] py-8 pb-10 px-6 sm:px-8">
-    <!-- 标题区域 -->
-    <div class="mb-12">
+  <div class="relative z-[1] lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
+    <aside class="px-6 sm:px-8 pt-8 sm:pt-10 pb-8 lg:sticky lg:top-0 lg:py-10">
       <PageTitle {title} {introduce} />
 
-      <!-- 统计信息 -->
-      <div class="mt-6 flex items-center gap-6 text-sm text-muted-foreground">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
         <span class="flex items-center gap-1.5">
-          <span class="icon-[ph--hash] size-4"></span>
+          <span class="icon-[ph--hash] size-3.5" aria-hidden="true"></span>
           {sortedTags.length} 个标签
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="icon-[ph--article] size-4"></span>
+          <span class="icon-[ph--article] size-3.5" aria-hidden="true"></span>
           {posts.length} 篇文章
         </span>
       </div>
-    </div>
 
-    <!-- 标签网格 -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 fade-up" data-astro-transition="animate">
-      {
-        sortedTags.map((tag) => {
-          const sizeClass = 'text-base'
-          const priorityClass = ''
+      <div class="mt-6 pt-5 border-t border-border/60 text-xs text-muted-foreground">
+        <a href="/posts" class="hover:text-[var(--color-highlight)] transition-colors inline-flex items-center gap-1.5">
+          <span class="icon-[ph--arrow-left] size-3.5" aria-hidden="true"></span>
+          返回文章列表
+        </a>
+      </div>
+    </aside>
 
-          return (
-            <a
-              href={`/tags/${tag.name}`}
-              class={`group relative block p-4 rounded-lg bg-background border border-border/40 hover:border-border hover:bg-muted/30 transition-all duration-200 ${priorityClass}`}
-            >
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="icon-[ph--hash] size-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <span class={`font-medium text-foreground group-hover:text-primary transition-colors truncate ${sizeClass}`}>
-                    {tag.name}
-                  </span>
-                </div>
+    <div class="lg:border-l lg:border-border/50 min-w-0">
+      <SectionDivider className="lg:hidden" />
+      <div class="px-6 sm:px-8 py-6 pb-10 lg:py-10">
+        {
+          sortedTags.length > 0 ? (
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 fade-up" data-astro-transition="animate">
+              {sortedTags.map((tag) => (
+                <a
+                  href={`/tags/${tag.name}`}
+                  class="group relative block p-4 rounded-lg bg-background border border-border/40 hover:border-border hover:bg-muted/30 transition-all duration-200"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                      <span class="icon-[ph--hash] size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <span class="font-medium text-foreground group-hover:text-primary transition-colors truncate text-base">
+                        {tag.name}
+                      </span>
+                    </div>
 
-                <div class="flex items-center gap-1 ml-2">
-                  <span class="text-xs text-muted-foreground group-hover:text-foreground transition-colors">{tag.count}</span>
-                  <span class="icon-[ph--article] size-3.5 text-muted-foreground/70 group-hover:text-muted-foreground transition-colors" />
-                </div>
-              </div>
+                    <div class="flex items-center gap-1 ml-2">
+                      <span class="text-xs text-muted-foreground group-hover:text-foreground transition-colors">{tag.count}</span>
+                      <span class="icon-[ph--article] size-3.5 text-muted-foreground/70 group-hover:text-muted-foreground transition-colors" />
+                    </div>
+                  </div>
 
-              <div class="mt-3 w-full h-1 bg-muted/50 rounded-full overflow-hidden">
-                <div
-                  class="h-full bg-gradient-to-r from-primary/60 to-primary/80 rounded-full transition-all duration-300 group-hover:from-primary group-hover:to-primary/90"
-                  style={`width: ${Math.min((tag.count / maxCount) * 100, 100)}%`}
-                />
-              </div>
+                  <div class="mt-3 w-full h-1 bg-muted/50 rounded-full overflow-hidden">
+                    <div
+                      class="h-full bg-gradient-to-r from-primary/60 to-primary/80 rounded-full transition-all duration-300 group-hover:from-primary group-hover:to-primary/90"
+                      style={`width: ${Math.min((tag.count / maxCount) * 100, 100)}%`}
+                    />
+                  </div>
 
-              <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/0 via-transparent to-accent/0 opacity-0 group-hover:from-primary/5 group-hover:to-accent/5 group-hover:opacity-100 transition-all duration-200 pointer-events-none" />
-            </a>
+                  <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-primary/0 via-transparent to-accent/0 opacity-0 group-hover:from-primary/5 group-hover:to-accent/5 group-hover:opacity-100 transition-all duration-200 pointer-events-none" />
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="text-center py-12">
+              <span class="icon-[ph--tag] size-12 text-muted-foreground/50 mx-auto block mb-4" />
+              <p class="text-muted-foreground">还没有标签</p>
+            </div>
           )
-        })
-      }
+        }
+      </div>
     </div>
-
-    {
-      sortedTags.length === 0 && (
-        <div class="text-center py-12">
-          <span class="icon-[ph--tag] size-12 text-muted-foreground/50 mx-auto block mb-4" />
-          <p class="text-muted-foreground">还没有标签</p>
-        </div>
-      )
-    }
   </div>
 </Layout>

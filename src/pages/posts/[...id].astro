@@ -6,6 +6,7 @@ import CoverTop from '~/components/posts/layouts/CoverTop.astro'
 import PostNavigation from '~/components/posts/base/PostNavigation.astro'
 import PostFeatures from '~/components/posts/toc/PostFeatures.astro'
 import TocMobile from '~/components/posts/toc/TocMobile.astro'
+import BackToTop from '~/components/posts/toc/BackToTop.astro'
 import { POSTS_CONFIG, SITE, COMMENT_CONFIG } from '~/config'
 import { render } from 'astro:content'
 import { getAllPosts } from '~/lib/data'
@@ -50,36 +51,45 @@ const PostLayout = layoutMap[layoutKey] || MetaOnly
   description={frontmatter.description || frontmatter.title}
   image={frontmatter.ogImage?.src ? `${SITE.website}${frontmatter.ogImage.src}` : SITE.ogImage}
 >
-  <div class="relative flex flex-col justify-between h-fit z-[1]">
-    <TocMobile {post} {posts} headings={filterHeadings} />
-    <PostLayout {frontmatter} minutesRead={remarkPluginFrontmatter.minutesRead} wordCount={remarkPluginFrontmatter.wordCount}>
-      <Content />
+  <div class={hasValidHeadings ? 'relative z-[1] lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start' : 'relative z-[1] mx-auto max-w-[48rem]'}>
+    <div class="min-w-0 flex flex-col justify-between h-fit">
+      <TocMobile {post} {posts} headings={filterHeadings} />
+      <PostLayout {frontmatter} minutesRead={remarkPluginFrontmatter.minutesRead} wordCount={remarkPluginFrontmatter.wordCount}>
+        <Content />
+        {
+          frontmatter.license && (
+            <>
+              <hr class="pb-6" />
+              <License license={frontmatter.license} title={frontmatter.title} author={frontmatter.author} />
+            </>
+          )
+        }
+      </PostLayout>
       {
-        frontmatter.license && (
+        posts.length > 1 && (
+          <div class="px-6 sm:px-8 pb-6 sm:pb-8">
+            <PostNavigation {prev} {next} />
+          </div>
+        )
+      }
+      {
+        COMMENT_CONFIG.enabled && (
           <>
-            <hr class="pb-6" />
-            <License license={frontmatter.license} title={frontmatter.title} author={frontmatter.author} />
+            <SectionDivider />
+            <div class="px-6 py-6 sm:px-8 pb-6 sm:pb-8">
+              <Comment id={post.id} title={frontmatter.title} />
+            </div>
           </>
         )
       }
-    </PostLayout>
+    </div>
     {
-      posts.length > 1 && (
-        <div class="px-6 sm:px-8 pb-6 sm:pb-8">
-          <PostNavigation {prev} {next} />
-        </div>
+      hasValidHeadings && (
+        <aside class="hidden lg:block lg:sticky lg:top-0 lg:border-l lg:border-border/50 px-6 py-10">
+          <PostFeatures {post} {posts} headings={filterHeadings} />
+        </aside>
       )
     }
-    {hasValidHeadings && <PostFeatures {post} {posts} headings={filterHeadings} />}
-    {
-      COMMENT_CONFIG.enabled && (
-        <>
-          <SectionDivider />
-          <div class="px-6 py-6 sm:px-8 pb-6 sm:pb-8">
-            <Comment id={post.id} title={frontmatter.title} />
-          </div>
-        </>
-      )
-    }
+    <BackToTop id="backToTopMobile" class="lg:hidden fixed bottom-14 sm:right-8 right-6 z-50 flex flex-col gap-3" />
   </div>
 </Layout>
