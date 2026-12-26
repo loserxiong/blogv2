@@ -41,14 +41,13 @@ const hasBody = Boolean(entry.body?.trim())
     {
       project.preview && (
         <figure class="mb-12 sm:mb-16">
-          <div class="overflow-hidden rounded-md border border-border/60 bg-muted/25 p-4 sm:p-6">
+          <div class="overflow-hidden rounded-md border border-border/60 bg-muted/25">
             <Image
               src={project.preview}
               alt={project.previewAlt || `${project.name} 界面展示`}
               width={Math.min(project.preview.width, 1600)}
               quality={95}
-              style={{ maxWidth: `${project.preview.width / 2}px`, marginInline: 'auto' }}
-              class="w-full h-auto object-contain"
+              class="block w-full h-auto"
               loading="eager"
             />
           </div>
